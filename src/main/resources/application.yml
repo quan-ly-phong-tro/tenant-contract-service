@@ -5,9 +5,11 @@ spring:
   application:
     name: tenant-contract-service
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/contract_db
-    username: contract_app
-    password: ${CONTRACT_DB_PASSWORD:contract-dev-password}
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/postgres?currentSchema=contract
+    username: postgres
+    password: ${POSTGRES_PASSWORD:123!}
+  flyway:
+    default-schema: contract
   jpa:
     open-in-view: false
     hibernate:

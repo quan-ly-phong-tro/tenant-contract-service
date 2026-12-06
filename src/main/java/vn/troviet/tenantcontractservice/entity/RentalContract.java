@@ -19,6 +19,21 @@ public class RentalContract {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "owner_account_id", nullable = false, updatable = false)
+    private UUID ownerAccountId;
+
+    @Column(name = "tenant_account_id", nullable = false, updatable = false)
+    private UUID tenantAccountId;
+
+    @Column(name = "monthly_rent", nullable = false, precision = 15, scale = 0)
+    private BigDecimal monthlyRent;
+
+    @Column(name = "electricity_unit_price", nullable = false, precision = 15, scale = 0)
+    private BigDecimal electricityUnitPrice;
+
+    @Column(name = "water_unit_price", nullable = false, precision = 15, scale = 0)
+    private BigDecimal waterUnitPrice;
+
     @Column(name = "room_id", nullable = false)
     private UUID roomId;
 
@@ -34,7 +49,14 @@ public class RentalContract {
     protected RentalContract() {
     }
 
-    public RentalContract(UUID roomId, String tenantName, LocalDate startsOn, BigDecimal deposit) {
+    public RentalContract(UUID roomId, UUID ownerAccountId, UUID tenantAccountId, String tenantName,
+                          LocalDate startsOn, BigDecimal deposit, BigDecimal monthlyRent,
+                          BigDecimal electricityUnitPrice, BigDecimal waterUnitPrice) {
+        this.ownerAccountId = ownerAccountId;
+        this.tenantAccountId = tenantAccountId;
+        this.monthlyRent = monthlyRent;
+        this.electricityUnitPrice = electricityUnitPrice;
+        this.waterUnitPrice = waterUnitPrice;
         this.roomId = roomId;
         this.tenantName = tenantName;
         this.startsOn = startsOn;
@@ -55,6 +77,22 @@ public class RentalContract {
 
     public LocalDate getStartsOn() {
         return startsOn;
+    }
+
+    public UUID getTenantAccountId() {
+        return tenantAccountId;
+    }
+
+    public BigDecimal getMonthlyRent() {
+        return monthlyRent;
+    }
+
+    public BigDecimal getElectricityUnitPrice() {
+        return electricityUnitPrice;
+    }
+
+    public BigDecimal getWaterUnitPrice() {
+        return waterUnitPrice;
     }
 
     public BigDecimal getDeposit() {

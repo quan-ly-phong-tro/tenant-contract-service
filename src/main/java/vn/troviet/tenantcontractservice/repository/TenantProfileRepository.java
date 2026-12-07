@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +17,14 @@ public interface TenantProfileRepository extends JpaRepository<TenantProfile, UU
     List<TenantProfile> findByOwnerAccountIdOrderByFullNameAscIdAsc(UUID ownerAccountId);
 
     Optional<TenantProfile> findByOwnerAccountIdAndTenantAccountId(UUID ownerAccountId, UUID tenantAccountId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT profile FROM TenantProfile profile
+            WHERE profile.ownerAccountId = :ownerAccountId AND profile.tenantAccountId = :tenantAccountId
+            """)
+    Optional<TenantProfile> findForUpdate(@Param("ownerAccountId") UUID ownerAccountId,
+                                          @Param("tenantAccountId") UUID tenantAccountId);
 
     @Modifying
     @Query(value = """

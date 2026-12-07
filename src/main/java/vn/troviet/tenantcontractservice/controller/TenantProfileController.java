@@ -1,5 +1,6 @@
 package vn.troviet.tenantcontractservice.controller;
 
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,10 +11,12 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.troviet.tenantcontractservice.dto.request.CreateTenantProfileRequest;
 import vn.troviet.tenantcontractservice.dto.request.SaveTenantProfileRequest;
 import vn.troviet.tenantcontractservice.dto.response.ApiResponse;
 import vn.troviet.tenantcontractservice.dto.response.TenantProfileResponse;
@@ -40,6 +43,15 @@ public class TenantProfileController {
             @PathVariable UUID tenantAccountId, @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(ApiResponse.success(service.findByTenantAccountId(UUID.fromString(jwt.getSubject()), tenantAccountId)));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<TenantProfileResponse>> create(
+            @Valid @RequestBody CreateTenantProfileRequest request, @AuthenticationPrincipal Jwt jwt) {
+        var profile = service.create(UUID.fromString(jwt.getSubject()), request);
+        return ResponseEntity.created(URI.create("/api/v1/tenant-profiles/" + profile.tenantAccountId()))
+                .cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(profile));
     }
 
     @PutMapping("/{tenantAccountId}")

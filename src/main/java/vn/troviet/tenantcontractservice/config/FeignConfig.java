@@ -35,7 +35,12 @@ public class FeignConfig {
     @Bean
     ErrorDecoder upstreamErrorDecoder() {
         return (methodKey, response) -> new UpstreamServiceException(
-                response.status() == 404 ? ErrorCode.REFERENCE_NOT_FOUND : ErrorCode.UPSTREAM_UNAVAILABLE
+                switch (response.status()) {
+                    case 400 -> ErrorCode.INVALID_REQUEST;
+                    case 404 -> ErrorCode.REFERENCE_NOT_FOUND;
+                    case 409 -> ErrorCode.TENANT_EMAIL_ALREADY_EXISTS;
+                    default -> ErrorCode.UPSTREAM_UNAVAILABLE;
+                }
         );
     }
 }

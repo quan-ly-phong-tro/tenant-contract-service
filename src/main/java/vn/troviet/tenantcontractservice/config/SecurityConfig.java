@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(access -> access
                         .requestMatchers("/actuator/health", "/v3/api-docs").permitAll()
+                        .requestMatchers("/api/v1/tenant-profiles", "/api/v1/tenant-profiles/**").hasRole("LANDLORD")
                         .requestMatchers(HttpMethod.GET, "/api/v1/contracts", "/api/v1/contracts/**").hasAnyRole("LANDLORD", "TENANT")
                         .requestMatchers(HttpMethod.HEAD, "/api/v1/contracts", "/api/v1/contracts/**").hasAnyRole("LANDLORD", "TENANT")
                         .requestMatchers(HttpMethod.POST, "/api/v1/contracts").hasRole("LANDLORD")
